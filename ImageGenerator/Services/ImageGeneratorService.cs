@@ -48,7 +48,6 @@ public sealed class ImageGeneratorService
         var ext = parameters.OutputFormat == "jpeg" ? ".jpg" : ".png";
 
         log.InfoGenerationStarted(
-            prompt,
             count,
             referenceImages.Count,
             parameters.Size,

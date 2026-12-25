@@ -112,6 +112,9 @@ public sealed partial class Generate : IDisposable
     // File upload: save to server disk, register as UploadedImage
     //--------------------------------------------------------------------------------
 
+    internal static string GetUploadName(DateTime timestamp, string extension) =>
+        $"upload-{timestamp:yyyyMMdd-HHmmss-fff}-{Guid.NewGuid():N}{extension}";
+
     private async Task OnFilesChangedAsync(InputFileChangeEventArgs e)
     {
         isUploading = true;
@@ -132,10 +135,10 @@ public sealed partial class Generate : IDisposable
                 }
 
                 var ext = ExtensionFromContentType(contentType);
-                var savedName = $"upload-{DateTime.Now:yyyyMMdd-HHmmss-fff}{ext}";
+                var savedName = GetUploadName(DateTime.Now, ext);
                 var savedPath = Path.Combine(uploadDir, savedName);
 
-                await using (var dest = File.Create(savedPath))
+                await using (var dest = File.Open(savedPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 await using (var src = file.OpenReadStream(maxAllowedSize: 20 * 1024 * 1024))
                 {
                     await src.CopyToAsync(dest);
@@ -195,7 +198,7 @@ public sealed partial class Generate : IDisposable
 
         generationCts = new CancellationTokenSource();
 
-        Log.InfoGenerateRequested(prompt, generateCount, uploadedImages.Count);
+        Log.InfoGenerateRequested(generateCount, uploadedImages.Count);
 
         try
         {

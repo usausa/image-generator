@@ -15,10 +15,9 @@ internal static partial class Log
 
     // Generation
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Generation started. prompt=[{Prompt}], count=[{Count}], referenceImages=[{ReferenceImages}], size=[{Size}], quality=[{Quality}], format=[{Format}], compression=[{Compression}], outputDir=[{OutputDir}]")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Generation started. count=[{Count}], referenceImages=[{ReferenceImages}], size=[{Size}], quality=[{Quality}], format=[{Format}], compression=[{Compression}], outputDir=[{OutputDir}]")]
     public static partial void InfoGenerationStarted(
         this ILogger log,
-        string prompt,
         int count,
         int referenceImages,
         string size,
@@ -58,8 +57,8 @@ internal static partial class Log
 
     // UI
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Generate requested. prompt=[{Prompt}], count=[{Count}], refImages=[{RefImages}]")]
-    public static partial void InfoGenerateRequested(this ILogger log, string prompt, int count, int refImages);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Generate requested. count=[{Count}], refImages=[{RefImages}]")]
+    public static partial void InfoGenerateRequested(this ILogger log, int count, int refImages);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Generate UI completed. count=[{Count}]")]
     public static partial void InfoGenerateUiCompleted(this ILogger log, int count);
