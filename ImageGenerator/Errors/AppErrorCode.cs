@@ -6,5 +6,6 @@ public enum AppErrorCode
     UploadAccessDenied,
     GenerationRequestFailed,
     GenerationTimeout,
-    GenerationNoData
+    GenerationNoData,
+    UploadInvalidInput
 }

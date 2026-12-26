@@ -35,6 +35,7 @@
   "ErrorUnhandled": "ハンドルされていないエラーが発生しました。",
   "BtnReload": "再読み込み",
 
+  "Error_UploadInvalidInput": "対応する画像ファイルを20枚以下で選択してください。",
   "Error_UploadIoError": "ファイル I/O エラーによりアップロードに失敗しました。",
   "Error_UploadAccessDenied": "アクセス拒否によりアップロードに失敗しました。",
   "Error_GenerationRequestFailed": "画像生成リクエストが失敗しました。",

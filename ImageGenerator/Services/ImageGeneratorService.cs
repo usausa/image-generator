@@ -160,18 +160,37 @@ public sealed class ImageGeneratorService
             throw CreateRequestException(response, responseBody);
         }
 
-        using var document = JsonDocument.Parse(responseBody);
-        var data = document.RootElement.GetProperty("data");
-
-        if (data.GetArrayLength() == 0)
+        try
         {
-            throw new AppException(AppErrorCode.GenerationNoData, "API returned empty image data array.");
+            using var document = JsonDocument.Parse(responseBody);
+            var root = document.RootElement;
+            if ((root.ValueKind != JsonValueKind.Object) ||
+                !root.TryGetProperty("data", out var data) ||
+                (data.ValueKind != JsonValueKind.Array) ||
+                (data.GetArrayLength() == 0))
+            {
+                throw new AppException(AppErrorCode.GenerationNoData, "The API returned no image data.");
+            }
+
+            var image = data[0];
+            if ((image.ValueKind != JsonValueKind.Object) ||
+                !image.TryGetProperty("b64_json", out var base64) ||
+                (base64.ValueKind != JsonValueKind.String) ||
+                String.IsNullOrWhiteSpace(base64.GetString()))
+            {
+                throw new AppException(AppErrorCode.GenerationNoData, "The API returned no image data (b64_json is missing).");
+            }
+
+            return Convert.FromBase64String(base64.GetString()!);
         }
-
-        var base64 = data[0].GetProperty("b64_json").GetString()
-            ?? throw new AppException(AppErrorCode.GenerationNoData, "API returned null b64_json.");
-
-        return Convert.FromBase64String(base64);
+        catch (JsonException ex)
+        {
+            throw new AppException(AppErrorCode.GenerationNoData, "The API returned an invalid response.", ex);
+        }
+        catch (FormatException ex)
+        {
+            throw new AppException(AppErrorCode.GenerationNoData, "The API returned invalid image data.", ex);
+        }
     }
 
     private async Task<T> ExecuteWithRetryAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken)

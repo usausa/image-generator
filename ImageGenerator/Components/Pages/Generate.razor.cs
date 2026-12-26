@@ -120,11 +120,11 @@ public sealed partial class Generate : IDisposable
         isUploading = true;
         errorCode = null;
 
-        var uploadDir = Path.GetFullPath(Setting.Value.UploadPath);
-        Directory.CreateDirectory(uploadDir);
-
         try
         {
+            var uploadDir = Path.GetFullPath(Setting.Value.UploadPath);
+            Directory.CreateDirectory(uploadDir);
+
             foreach (var file in e.GetMultipleFiles(maximumFileCount: 20))
             {
                 var contentType = NormalizeContentType(file.ContentType, file.Name);
@@ -165,6 +165,11 @@ public sealed partial class Generate : IDisposable
         {
             Log.ErrorUploadFailed(ex, ex.Message);
             errorCode = AppErrorCode.UploadAccessDenied;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            Log.ErrorUploadFailed(ex, ex.Message);
+            errorCode = AppErrorCode.UploadInvalidInput;
         }
         finally
         {
@@ -247,6 +252,11 @@ public sealed partial class Generate : IDisposable
             errorCode = ex.Code;
         }
         catch (HttpRequestException ex)
+        {
+            Log.ErrorGenerateFailed(ex, ex.Message);
+            errorCode = AppErrorCode.GenerationRequestFailed;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             Log.ErrorGenerateFailed(ex, ex.Message);
             errorCode = AppErrorCode.GenerationRequestFailed;

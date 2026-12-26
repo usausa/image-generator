@@ -35,6 +35,7 @@
   "ErrorUnhandled": "An unhandled error has occurred.",
   "BtnReload": "Reload",
 
+  "Error_UploadInvalidInput": "Select up to 20 supported image files.",
   "Error_UploadIoError": "Upload failed due to a file I/O error.",
   "Error_UploadAccessDenied": "Upload failed: access denied.",
   "Error_GenerationRequestFailed": "Image generation request failed.",

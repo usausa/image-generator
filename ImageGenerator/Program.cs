@@ -6,6 +6,7 @@ using ImageGenerator.Settings;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting.WindowsServices;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 
 using Serilog;
 
@@ -39,8 +40,12 @@ builder.Services.AddRazorComponents()
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddSingleton<IStringLocalizerFactory, JsonStringLocalizerFactory>();
 
-builder.Services.Configure<ImageGeneratorSetting>(
-    builder.Configuration.GetSection("ImageGenerator"));
+builder.Services.AddOptions<ImageGeneratorSetting>()
+    .Bind(builder.Configuration.GetSection("ImageGenerator"))
+    .ValidateDataAnnotations()
+    .Validate(static setting => Uri.TryCreate(setting.Endpoint, UriKind.Absolute, out var endpoint) &&
+        (endpoint.Scheme is "http" or "https"), "ImageGenerator:Endpoint must be an absolute HTTP(S) URL.")
+    .ValidateOnStart();
 
 builder.Services.AddHttpClient(nameof(ImageGeneratorService), client =>
 {
@@ -57,7 +62,7 @@ builder.Services.AddHostedService<FileRetentionService>();
 var app = builder.Build();
 
 // Ensure upload and output directories exist (relative to AppContext.BaseDirectory = CWD).
-var setting = app.Configuration.GetSection("ImageGenerator").Get<ImageGeneratorSetting>() ?? new();
+var setting = app.Services.GetRequiredService<IOptions<ImageGeneratorSetting>>().Value;
 var uploadDir = Path.GetFullPath(setting.UploadPath);
 var outputDir = Path.GetFullPath(setting.OutputPath);
 Directory.CreateDirectory(uploadDir);
