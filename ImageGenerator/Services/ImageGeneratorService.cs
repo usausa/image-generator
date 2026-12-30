@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text;
 using System.Text.Json;
 
 using ImageGenerator.Errors;
@@ -110,29 +111,9 @@ public sealed class ImageGeneratorService
         CancellationToken cancellationToken,
         IProgress<ProgressState> progress)
     {
-        using var content = new MultipartFormDataContent();
-#pragma warning disable CA2000
-        content.Add(new StringContent(prompt), "prompt");
-        content.Add(new StringContent(setting.DeploymentName), "model");
-        content.Add(new StringContent(parameters.Size), "size");
-        content.Add(new StringContent(parameters.Quality), "quality");
-        content.Add(new StringContent(parameters.OutputFormat), "output_format");
-        if (parameters.OutputFormat == "jpeg")
-        {
-            content.Add(new StringContent(parameters.OutputCompression.ToString(CultureInfo.InvariantCulture)), "output_compression");
-        }
-        content.Add(new StringContent("1"), "n");
-#pragma warning restore CA2000
-
-        foreach (var image in referenceImages)
-        {
-#pragma warning disable CA2000
-            var imageBytes = await File.ReadAllBytesAsync(image.FilePath, cancellationToken);
-            var imageContent = new ByteArrayContent(imageBytes);
-            imageContent.Headers.ContentType = new MediaTypeHeaderValue(image.ContentType);
-            content.Add(imageContent, "image[]", image.Name);
-#pragma warning restore CA2000
-        }
+        using HttpContent content = referenceImages.Count > 0
+            ? await CreateMultipartContentAsync(prompt, referenceImages, parameters, cancellationToken)
+            : CreateJsonContent(prompt, parameters);
 
         var apiPath = referenceImages.Count > 0
             ? $"openai/deployments/{setting.DeploymentName}/images/edits?api-version=2025-04-01-preview"
@@ -190,6 +171,64 @@ public sealed class ImageGeneratorService
         catch (FormatException ex)
         {
             throw new AppException(AppErrorCode.GenerationNoData, "The API returned invalid image data.", ex);
+        }
+    }
+
+    private StringContent CreateJsonContent(string prompt, ImageGenerationParameters parameters)
+    {
+        var body = new Dictionary<string, object>
+        {
+            ["prompt"] = prompt,
+            ["model"] = setting.DeploymentName,
+            ["size"] = parameters.Size,
+            ["quality"] = parameters.Quality,
+            ["output_format"] = parameters.OutputFormat,
+            ["n"] = 1
+        };
+        if (parameters.OutputFormat == "jpeg")
+        {
+            body["output_compression"] = parameters.OutputCompression;
+        }
+        return new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+    }
+
+    private async Task<MultipartFormDataContent> CreateMultipartContentAsync(
+        string prompt,
+        IReadOnlyList<UploadedImage> referenceImages,
+        ImageGenerationParameters parameters,
+        CancellationToken cancellationToken)
+    {
+        var content = new MultipartFormDataContent();
+        try
+        {
+#pragma warning disable CA2000
+            content.Add(new StringContent(prompt), "prompt");
+            content.Add(new StringContent(setting.DeploymentName), "model");
+            content.Add(new StringContent(parameters.Size), "size");
+            content.Add(new StringContent(parameters.Quality), "quality");
+            content.Add(new StringContent(parameters.OutputFormat), "output_format");
+            if (parameters.OutputFormat == "jpeg")
+            {
+                content.Add(new StringContent(parameters.OutputCompression.ToString(CultureInfo.InvariantCulture)), "output_compression");
+            }
+            content.Add(new StringContent("1"), "n");
+#pragma warning restore CA2000
+
+            foreach (var image in referenceImages)
+            {
+#pragma warning disable CA2000
+                var imageBytes = await File.ReadAllBytesAsync(image.FilePath, cancellationToken);
+                var imageContent = new ByteArrayContent(imageBytes);
+                imageContent.Headers.ContentType = new MediaTypeHeaderValue(image.ContentType);
+                content.Add(imageContent, "image[]", image.Name);
+#pragma warning restore CA2000
+            }
+            return content;
+        }
+        catch
+        {
+            content.Dispose();
+            throw;
         }
     }
 
