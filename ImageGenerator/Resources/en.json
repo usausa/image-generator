@@ -7,6 +7,9 @@
   "LabelFormat": "Format",
   "LabelCompression": "Compression",
 
+  "BtnCancel": "Cancel",
+  "GenerationCancelled": "Generation cancelled.",
+
   "BtnGenerate": "Generate",
   "BtnClear": "Clear",
 
@@ -39,6 +42,6 @@
   "Error_UploadIoError": "Upload failed due to a file I/O error.",
   "Error_UploadAccessDenied": "Upload failed: access denied.",
   "Error_GenerationRequestFailed": "Image generation request failed.",
-  "Error_GenerationTimeout": "The request timed out or was cancelled.",
+  "Error_GenerationTimeout": "The request timed out.",
   "Error_GenerationNoData": "The API returned no image data."
 }

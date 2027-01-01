@@ -6,7 +6,7 @@ window.initDropZone = function (dropDiv) {
         e.stopPropagation();
 
         const input = dropDiv.querySelector('input[type="file"]');
-        if (!input || !e.dataTransfer || e.dataTransfer.files.length === 0) return;
+        if (!input || input.disabled || !e.dataTransfer || e.dataTransfer.files.length === 0) return;
 
         // Assign the dropped FileList to the input and trigger change so Blazor picks it up.
         const dt = new DataTransfer();

@@ -69,6 +69,12 @@
             <button type="button" class="btn-se-primary" @onclick="GenerateAsync" disabled="@(IsBusy || string.IsNullOrWhiteSpace(prompt))">
                 <i class="bi bi-magic"></i> @L["BtnGenerate"]
             </button>
+            @if (isBusy)
+            {
+                <button type="button" class="btn-se-ghost" @onclick="CancelGeneration">
+                    <i class="bi bi-x-circle"></i> @L["BtnCancel"]
+                </button>
+            }
             <button type="button" class="btn-se-ghost" @onclick="ClearInputs" disabled="@IsBusy">
                 <i class="bi bi-eraser"></i> @L["BtnClear"]
             </button>
@@ -88,11 +94,8 @@
              @ondrop:preventDefault @ondrop="OnDrop">
             <i class="bi bi-cloud-arrow-up"></i>
             <span>@L["DropZoneHint"]</span>
-            @if (!IsBusy)
-            {
-                <InputFile OnChange="OnFilesChangedAsync" multiple accept="image/png,image/jpeg,image/webp"
-                           class="ig-drop-input" />
-            }
+            <InputFile OnChange="OnFilesChangedAsync" multiple accept="image/png,image/jpeg,image/webp"
+                       class="ig-drop-input" disabled="@IsBusy" />
         </div>
 
         <!-- Reference image thumbnails -->
@@ -131,6 +134,13 @@
                 <span class="ig-progress-message">@progressMessage</span>
                 <span class="ig-progress-elapsed">@progressElapsed</span>
             </div>
+        </div>
+    }
+
+    @if (generationCancelled)
+    {
+        <div class="ig-progress" role="status">
+            <span class="ig-progress-message">@L["GenerationCancelled"]</span>
         </div>
     }
 

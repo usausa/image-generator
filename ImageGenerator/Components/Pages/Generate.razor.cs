@@ -32,6 +32,7 @@ public sealed partial class Generate : IDisposable
 
     private bool isBusy;
     private bool isUploading;
+    private bool generationCancelled;
     private string progressMessage = string.Empty;
     private string progressElapsed = string.Empty;
     private AppErrorCode? errorCode;
@@ -95,6 +96,7 @@ public sealed partial class Generate : IDisposable
     {
         generationCts?.Cancel();
         generationCts?.Dispose();
+        generationCts = null;
         elapsedTimer?.Dispose();
     }
 
@@ -112,7 +114,7 @@ public sealed partial class Generate : IDisposable
     // File upload: save to server disk, register as UploadedImage
     //--------------------------------------------------------------------------------
 
-    internal static string GetUploadName(DateTime timestamp, string extension) =>
+    private static string GetUploadName(DateTime timestamp, string extension) =>
         $"upload-{timestamp:yyyyMMdd-HHmmss-fff}-{Guid.NewGuid():N}{extension}";
 
     private async Task OnFilesChangedAsync(InputFileChangeEventArgs e)
@@ -189,6 +191,7 @@ public sealed partial class Generate : IDisposable
         }
 
         isBusy = true;
+        generationCancelled = false;
         errorCode = null;
         generatedImages.Clear();
         progressMessage = L["ProgressPreparing"];
@@ -201,7 +204,8 @@ public sealed partial class Generate : IDisposable
             InvokeAsync(StateHasChanged);
         }, null, TimeSpan.Zero, TimeSpan.FromSeconds(1));
 
-        generationCts = new CancellationTokenSource();
+        using var cancellation = new CancellationTokenSource();
+        generationCts = cancellation;
 
         Log.InfoGenerateRequested(generateCount, uploadedImages.Count);
 
@@ -233,12 +237,13 @@ public sealed partial class Generate : IDisposable
                 generateParameters,
                 progress,
                 OnImageReady,
-                generationCts.Token);
+                cancellation.Token);
 
             Log.InfoGenerateUiCompleted(generatedImages.Count);
         }
-        catch (OperationCanceledException) when (generationCts?.IsCancellationRequested == true)
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
+            generationCancelled = true;
             Log.InfoGenerateCancelled();
         }
         catch (OperationCanceledException ex)
@@ -268,6 +273,7 @@ public sealed partial class Generate : IDisposable
                 await elapsedTimer.DisposeAsync();
                 elapsedTimer = null;
             }
+            generationCts = null;
             totalStopwatch?.Stop();
             isBusy = false;
             progressMessage = string.Empty;
@@ -276,8 +282,11 @@ public sealed partial class Generate : IDisposable
         }
     }
 
+    private void CancelGeneration() => generationCts?.Cancel();
+
     private void ClearInputs()
     {
+        generationCancelled = false;
         prompt = string.Empty;
         uploadedImages.Clear();
         generatedImages.Clear();

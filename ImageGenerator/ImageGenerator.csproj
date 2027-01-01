@@ -15,8 +15,4 @@
     <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
   </ItemGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="ImageGenerator.Tests" />
-  </ItemGroup>
-
 </Project>

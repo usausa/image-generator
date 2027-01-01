@@ -9,10 +9,7 @@
     <File Path="Directory.Build.targets" />
     <File Path="LICENSE" />
     <File Path="README.md" />
-    <File Path="StorageExplore.sln.DotSettings" />
+    <File Path="ImageGenerator.sln.DotSettings" />
   </Folder>
   <Project Path="ImageGenerator/ImageGenerator.csproj" Id="1ec5c713-afe1-438e-929a-1d43263e9df4" />
-  <Folder Name="/Test/">
-    <Project Path="tests/ImageGenerator.Tests/ImageGenerator.Tests.csproj" />
-  </Folder>
 </Solution>

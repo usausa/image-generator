@@ -194,7 +194,7 @@ public sealed class ImageGeneratorService
 
     private async Task<MultipartFormDataContent> CreateMultipartContentAsync(
         string prompt,
-        IReadOnlyList<UploadedImage> referenceImages,
+        IEnumerable<UploadedImage> referenceImages,
         ImageGenerationParameters parameters,
         CancellationToken cancellationToken)
     {

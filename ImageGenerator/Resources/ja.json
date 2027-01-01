@@ -7,6 +7,9 @@
   "LabelFormat": "形式",
   "LabelCompression": "圧縮率",
 
+  "BtnCancel": "取消",
+  "GenerationCancelled": "生成を取り消しました。",
+
   "BtnGenerate": "生成",
   "BtnClear": "クリア",
 
@@ -39,6 +42,6 @@
   "Error_UploadIoError": "ファイル I/O エラーによりアップロードに失敗しました。",
   "Error_UploadAccessDenied": "アクセス拒否によりアップロードに失敗しました。",
   "Error_GenerationRequestFailed": "画像生成リクエストが失敗しました。",
-  "Error_GenerationTimeout": "リクエストがタイムアウトまたはキャンセルされました。",
+  "Error_GenerationTimeout": "リクエストがタイムアウトしました。",
   "Error_GenerationNoData": "API から画像データが返されませんでした。"
 }
